@@ -13,14 +13,14 @@ export class InvalidTransitionError extends Error {
 
 // TODO(ex01): 状態遷移表を定義する。PENDING -> PROCESSING -> SUCCEEDED | FAILED のみ許可。
 export const ALLOWED_TRANSITIONS: Readonly<Record<RequestStatus, readonly RequestStatus[]>> = {
-  PENDING: [],
-  PROCESSING: [],
+  PENDING: ['PROCESSING'],
+  PROCESSING: ['SUCCEEDED', 'FAILED'],
   SUCCEEDED: [],
   FAILED: [],
 };
 
-export function canTransition(_from: RequestStatus, _to: RequestStatus): boolean {
-  throw new NotImplementedError('01');
+export function canTransition(from: RequestStatus, to: RequestStatus): boolean {
+  return ALLOWED_TRANSITIONS[from].includes(to);
 }
 
 export function isTerminal(_status: RequestStatus): boolean {
