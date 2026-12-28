@@ -9,10 +9,7 @@ export const REQUEST_STATUSES = ['PENDING', 'PROCESSING', 'SUCCEEDED', 'FAILED']
 export const VISIBILITIES = ['public', 'private'] as const;
 export const OWNER_TYPES = ['user', 'organization'] as const;
 
-// TODO(ex01): docs/exercises/01-typescript-types.md の仕様に従って型を定義する。
-// 下の any は「まだ型を書いていない」ことを示す暫定の目印。定義したら any を消すこと。
-
-//　実際に型を定義しているところ
+// 実際に型を定義しているところ
 // typeofは、既存の変数から型を取得するためにつかう
 // [number]を追加することで、配列の要素のいずれかを型として取得できる、ということになり、なければ配列そのものが型になる
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
@@ -39,7 +36,7 @@ export interface GitHubRepositoryInfo {
 export type RequestError = {
   readonly code: string;
   readonly message: string;
-}
+};
 
 export interface RequestBase {
   readonly id: string;
@@ -50,19 +47,19 @@ export interface RequestBase {
   readonly updatedAt: string;
 }
 
-export type RepositoryRequest = 
-  | (RequestBase & { readonly status: `PENDING` })
-  | (RequestBase & { readonly status: `PROCESSING`; readonly startedAt: string; })
-  | (RequestBase & { 
-      readonly status: `SUCCEEDED`;
+export type RepositoryRequest =
+  | (RequestBase & { readonly status: 'PENDING' })
+  | (RequestBase & { readonly status: 'PROCESSING'; readonly startedAt: string })
+  | (RequestBase & {
+      readonly status: 'SUCCEEDED';
       readonly startedAt: string;
       readonly finishedAt: string;
       readonly repository: GitHubRepositoryInfo;
       readonly warnings: readonly string[];
     })
-  | (RequestBase & { 
-      readonly status: `FAILED`;
+  | (RequestBase & {
+      readonly status: 'FAILED';
       readonly startedAt: string;
       readonly finishedAt: string;
       readonly error: RequestError;
-    })
+    });

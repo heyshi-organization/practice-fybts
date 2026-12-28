@@ -1,5 +1,4 @@
 import type { RequestStatus } from './request.js';
-import { NotImplementedError } from '../shared/not-implemented.js';
 
 export class InvalidTransitionError extends Error {
   constructor(
@@ -11,7 +10,6 @@ export class InvalidTransitionError extends Error {
   }
 }
 
-// TODO(ex01): 状態遷移表を定義する。PENDING -> PROCESSING -> SUCCEEDED | FAILED のみ許可。
 export const ALLOWED_TRANSITIONS: Readonly<Record<RequestStatus, readonly RequestStatus[]>> = {
   PENDING: ['PROCESSING'],
   PROCESSING: ['SUCCEEDED', 'FAILED'],
@@ -23,14 +21,14 @@ export function canTransition(from: RequestStatus, to: RequestStatus): boolean {
   return ALLOWED_TRANSITIONS[from].includes(to);
 }
 
-export function isTerminal(_status: RequestStatus): boolean {
-  throw new NotImplementedError('01');
+export function isTerminal(status: RequestStatus): boolean {
+  return ALLOWED_TRANSITIONS[status].length === 0;
 }
 
-export function assertTransition(_from: RequestStatus, _to: RequestStatus): void {
-  throw new NotImplementedError('01');
+export function assertTransition(from: RequestStatus, to: RequestStatus): void {
+  if (!canTransition(from, to)) throw new InvalidTransitionError(from, to);
 }
 
-export function assertNever(_value: never): never {
-  throw new NotImplementedError('01');
+export function assertNever(value: never): never {
+  throw new Error(`到達不可能な値です： ${JSON.stringify(value)}`);
 }
