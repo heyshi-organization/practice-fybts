@@ -1,0 +1,2123 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Repository Provisioning Service — 全体構成・登場人物マップ</title>
+    <style>
+      :root {
+        --bg: #f6f8fa;
+        --card: #ffffff;
+        --surface: #f0f3f6;
+        --text: #1f2328;
+        --muted: #59636e;
+        --border: #d1d9e0;
+        --border-subtle: #e4e9ee;
+        --primary: #0969da;
+        --primary-fg: #ffffff;
+        --primary-soft: rgba(9, 105, 218, 0.1);
+        --code-fg: #0550ae;
+        --p1: #1a7f37;
+        --p1-soft: rgba(26, 127, 55, 0.12);
+        --p1-border: rgba(26, 127, 55, 0.35);
+        --p2: #0969da;
+        --p2-soft: rgba(9, 105, 218, 0.11);
+        --p2-border: rgba(9, 105, 218, 0.35);
+        --p3: #8250df;
+        --p3-soft: rgba(130, 80, 223, 0.11);
+        --p3-border: rgba(130, 80, 223, 0.35);
+        --p4: #9a6700;
+        --p4-soft: rgba(154, 103, 0, 0.12);
+        --p4-border: rgba(154, 103, 0, 0.35);
+        --ready-bg: #eaeef2;
+        --ready-fg: #424a53;
+        --ext-bg: #eef2f6;
+        --ext-fg: #59636e;
+        --shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+          --bg: #0d1117;
+          --card: #151b23;
+          --surface: #1d242e;
+          --text: #e6edf3;
+          --muted: #9198a1;
+          --border: #3d444d;
+          --border-subtle: #2a313a;
+          --primary: #4493f8;
+          --primary-fg: #0d1117;
+          --primary-soft: rgba(68, 147, 248, 0.16);
+          --code-fg: #79c0ff;
+          --p1: #3fb950;
+          --p1-soft: rgba(63, 185, 80, 0.16);
+          --p1-border: rgba(63, 185, 80, 0.42);
+          --p2: #58a6ff;
+          --p2-soft: rgba(88, 166, 255, 0.16);
+          --p2-border: rgba(88, 166, 255, 0.42);
+          --p3: #bc8cff;
+          --p3-soft: rgba(188, 140, 255, 0.16);
+          --p3-border: rgba(188, 140, 255, 0.42);
+          --p4: #d29922;
+          --p4-soft: rgba(210, 153, 34, 0.18);
+          --p4-border: rgba(210, 153, 34, 0.45);
+          --ready-bg: #262c36;
+          --ready-fg: #c9d1d9;
+          --ext-bg: #1c2128;
+          --ext-fg: #9198a1;
+          --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+      }
+
+      :root[data-theme='dark'] {
+        --bg: #0d1117;
+        --card: #151b23;
+        --surface: #1d242e;
+        --text: #e6edf3;
+        --muted: #9198a1;
+        --border: #3d444d;
+        --border-subtle: #2a313a;
+        --primary: #4493f8;
+        --primary-fg: #0d1117;
+        --primary-soft: rgba(68, 147, 248, 0.16);
+        --code-fg: #79c0ff;
+        --p1: #3fb950;
+        --p1-soft: rgba(63, 185, 80, 0.16);
+        --p1-border: rgba(63, 185, 80, 0.42);
+        --p2: #58a6ff;
+        --p2-soft: rgba(88, 166, 255, 0.16);
+        --p2-border: rgba(88, 166, 255, 0.42);
+        --p3: #bc8cff;
+        --p3-soft: rgba(188, 140, 255, 0.16);
+        --p3-border: rgba(188, 140, 255, 0.42);
+        --p4: #d29922;
+        --p4-soft: rgba(210, 153, 34, 0.18);
+        --p4-border: rgba(210, 153, 34, 0.45);
+        --ready-bg: #262c36;
+        --ready-fg: #c9d1d9;
+        --ext-bg: #1c2128;
+        --ext-fg: #9198a1;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family:
+          system-ui,
+          -apple-system,
+          'Hiragino Kaku Gothic ProN',
+          'Noto Sans JP',
+          'Segoe UI',
+          sans-serif;
+        font-size: 14px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      code {
+        font-family:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
+      }
+
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* ヘッダー */
+      .header {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 16px;
+      }
+
+      .header-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .title-group {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        line-height: 1.3;
+      }
+
+      .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .subtitle {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .back-link,
+      .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        font-size: 12px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+        white-space: nowrap;
+      }
+
+      .back-link:hover,
+      .theme-btn:hover {
+        background: var(--surface);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        flex-shrink: 0;
+      }
+
+      /* フロー切替バー */
+      .flow-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-x: auto;
+        white-space: nowrap;
+        padding-bottom: 2px;
+      }
+
+      .flow-btn {
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 7px 13px;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .flow-btn:hover {
+        background: var(--surface);
+      }
+
+      .flow-btn.active {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: var(--primary-fg);
+        font-weight: 600;
+      }
+
+      /* メイングリッド */
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+
+      @media (min-width: 1024px) {
+        .main-grid {
+          grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+        }
+      }
+
+      .left-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+      }
+
+      .diagram-card {
+        padding: 12px;
+      }
+
+      .diagram-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 0 4px 8px;
+      }
+
+      .flow-title {
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .flow-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .svg-scroll {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      #arch-svg {
+        display: block;
+        width: 100%;
+        min-width: 780px;
+        height: auto;
+      }
+
+      .map-node {
+        cursor: pointer;
+        transition: opacity 0.18s ease;
+      }
+
+      .map-node:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
+      .map-node rect.node-box {
+        transition:
+          stroke 0.18s ease,
+          stroke-width 0.18s ease;
+      }
+
+      .map-edge {
+        transition: opacity 0.18s ease;
+      }
+
+      .dimmed {
+        opacity: 0.2;
+      }
+
+      .diagram-footer {
+        margin-top: 8px;
+        padding: 8px 4px 0;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* ステップカード */
+      .steps-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .steps-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .steps-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .steps-badge {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: var(--ready-bg);
+        color: var(--ready-fg);
+        white-space: nowrap;
+      }
+
+      .steps-list {
+        margin: 0;
+        padding-left: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+      }
+
+      /* 詳細パネル */
+      .detail-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      @media (min-width: 1024px) {
+        .detail-card {
+          position: sticky;
+          top: 16px;
+        }
+      }
+
+      .detail-header {
+        border-bottom: 1px solid var(--border-subtle);
+        padding-bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .detail-title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .detail-dir {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--code-fg);
+      }
+
+      .detail-metaphor {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .detail-why {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.65;
+      }
+
+      .rel-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      @media (min-width: 640px) and (max-width: 1023px) {
+        .rel-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      .rel-box {
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 12px;
+      }
+
+      .rel-label {
+        color: var(--muted);
+        font-weight: 600;
+      }
+
+      .chip-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+
+      .chip:hover {
+        background: var(--primary-soft);
+        border-color: var(--primary);
+      }
+
+      .files-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .files-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .files-head h3 {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+
+      .file-count {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .file-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .file-item {
+        background: var(--surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .file-item-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .file-name {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--code-fg);
+        overflow-wrap: anywhere;
+      }
+
+      .file-desc {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      /* バッジ */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 1px 8px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+
+      .badge-p1 {
+        background: var(--p1-soft);
+        color: var(--p1);
+        border-color: var(--p1-border);
+      }
+
+      .badge-p2 {
+        background: var(--p2-soft);
+        color: var(--p2);
+        border-color: var(--p2-border);
+      }
+
+      .badge-p3 {
+        background: var(--p3-soft);
+        color: var(--p3);
+        border-color: var(--p3-border);
+      }
+
+      .badge-p4 {
+        background: var(--p4-soft);
+        color: var(--p4);
+        border-color: var(--p4-border);
+      }
+
+      .badge-ready {
+        background: var(--ready-bg);
+        color: var(--ready-fg);
+        border-color: var(--border);
+      }
+
+      .badge-ext {
+        background: var(--ext-bg);
+        color: var(--ext-fg);
+        border-color: var(--border);
+      }
+
+      /* クイックジャンプ */
+      .quick-card {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .quick-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .quick-head h2 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      .quick-note {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      @media (min-width: 640px) {
+        .quick-grid {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 900px) {
+        .quick-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+
+      @media (min-width: 1120px) {
+        .quick-grid {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+        }
+      }
+
+      .quick-btn {
+        text-align: left;
+        border: 1px solid var(--border-subtle);
+        background: var(--surface);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        cursor: pointer;
+        min-width: 0;
+        transition:
+          background-color 0.15s ease,
+          border-color 0.15s ease;
+      }
+
+      .quick-btn:hover {
+        border-color: var(--border);
+      }
+
+      .quick-btn.selected {
+        background: var(--primary-soft);
+        border-color: var(--primary);
+      }
+
+      .quick-btn-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+
+      .quick-btn code {
+        font-size: 12px;
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .quick-meta {
+        font-size: 12px;
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="header-top">
+          <div class="title-group">
+            <div class="title-row">
+              <h1>Repository Provisioning Service 全体構成マップ</h1>
+              <span class="meta-pill">starter/src/ 全38ファイル・12グループ</span>
+              <span class="meta-pill">ネタバレなし</span>
+            </div>
+            <p class="subtitle">
+              ノードをクリックすると中身のファイル一覧と役割が表示されます。ボタンで処理フローごとに強調表示できます。
+            </p>
+          </div>
+          <div class="header-actions">
+            <a class="back-link" href="../architecture.md">← architecture.md</a>
+            <button
+              id="theme-toggle"
+              class="theme-btn"
+              type="button"
+              aria-label="表示テーマを切り替え"
+            >
+              テーマ切替
+            </button>
+          </div>
+        </div>
+
+        <div class="legend" aria-label="Phase凡例">
+          <span class="legend-item">
+            <span class="dot" style="background: var(--p1)"></span>
+            Phase 1: 型・Generics (ex01–02)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: var(--p2)"></span>
+            Phase 2: 非同期・検証 (ex03–04)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: var(--p3)"></span>
+            Phase 3: API・DI・エラー (ex05–08)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: var(--p4)"></span>
+            Phase 4: DB・冪等性 (ex09–10)
+          </span>
+          <span class="legend-item">
+            <span class="dot" style="background: var(--muted)"></span>
+            用意済み / 外部
+          </span>
+        </div>
+      </header>
+
+      <nav class="flow-bar" role="tablist" aria-label="処理フロー切り替え">
+        <button data-flow="overview" class="flow-btn" type="button" role="tab">全体像</button>
+        <button data-flow="post" class="flow-btn" type="button" role="tab">
+          ① リポジトリ作成 (POST)
+        </button>
+        <button data-flow="list" class="flow-btn" type="button" role="tab">
+          ② 一覧を見る (GET)
+        </button>
+        <button data-flow="boot" class="flow-btn" type="button" role="tab">
+          ③ 起動と配線 (DI)
+        </button>
+      </nav>
+
+      <div class="main-grid">
+        <div class="left-col">
+          <section class="card diagram-card">
+            <div class="diagram-header">
+              <span id="flow-title" class="flow-title">全体像</span>
+              <span id="flow-subtitle" class="flow-subtitle"></span>
+            </div>
+
+            <div class="svg-scroll">
+              <svg
+                id="arch-svg"
+                viewBox="0 0 980 468"
+                role="img"
+                aria-label="Repository Provisioning Service の構成と依存関係図"
+              >
+                <defs>
+                  <marker
+                    id="arrow-muted"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0,1 L9,5 L0,9 z" fill="var(--muted)" />
+                  </marker>
+                  <marker
+                    id="arrow-primary"
+                    viewBox="0 0 10 10"
+                    refX="8"
+                    refY="5"
+                    markerWidth="6"
+                    markerHeight="6"
+                    orient="auto-start-reverse"
+                  >
+                    <path d="M0,1 L9,5 L0,9 z" fill="var(--primary)" />
+                  </marker>
+                </defs>
+
+                <rect
+                  x="128"
+                  y="14"
+                  width="714"
+                  height="218"
+                  rx="14"
+                  fill="var(--surface)"
+                  fill-opacity="0.65"
+                  stroke="var(--border)"
+                  stroke-dasharray="5 5"
+                />
+                <text x="144" y="34" font-size="12" fill="var(--muted)" font-weight="600">
+                  メイン処理ライン（外からのリクエストが左 → 右へ流れる）
+                </text>
+
+                <rect
+                  x="14"
+                  y="250"
+                  width="952"
+                  height="204"
+                  rx="14"
+                  fill="var(--surface)"
+                  fill-opacity="0.65"
+                  stroke="var(--border)"
+                  stroke-dasharray="5 5"
+                />
+                <text x="30" y="270" font-size="12" fill="var(--muted)" font-weight="600">
+                  共通の土台・道具箱・起動（メインラインから使われる部品と配線工場）
+                </text>
+
+                <g id="edges-layer"></g>
+                <g id="nodes-layer"></g>
+              </svg>
+            </div>
+
+            <div class="diagram-footer">
+              <span>実線: 呼び出し / 処理の流れ　破線: 型・道具の利用 / DI による配線</span>
+              <span>ノードをクリックまたは Enter キーで詳細を表示</span>
+            </div>
+          </section>
+
+          <section class="card steps-card">
+            <div class="steps-head">
+              <h2 id="steps-heading">全体の読み方</h2>
+              <span id="steps-badge" class="steps-badge">全体</span>
+            </div>
+            <ol id="steps-list" class="steps-list"></ol>
+          </section>
+        </div>
+
+        <aside class="card detail-card" aria-label="選択グループの詳細">
+          <div class="detail-header">
+            <div class="detail-title-row">
+              <code id="detail-dir" class="detail-dir">domain/</code>
+              <span id="detail-status" class="badge"></span>
+            </div>
+            <p id="detail-metaphor" class="detail-metaphor"></p>
+            <p id="detail-why" class="detail-why"></p>
+          </div>
+
+          <div class="rel-grid">
+            <div class="rel-box">
+              <div class="rel-label">誰から呼ばれる？</div>
+              <div id="detail-callers" class="chip-list"></div>
+            </div>
+            <div class="rel-box">
+              <div class="rel-label">誰を使う？</div>
+              <div id="detail-uses" class="chip-list"></div>
+            </div>
+          </div>
+
+          <div class="files-section">
+            <div class="files-head">
+              <h3>このグループの全ファイル</h3>
+              <span id="detail-file-count" class="file-count"></span>
+            </div>
+            <ul id="detail-files" class="file-list"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <section class="card quick-card">
+        <div class="quick-head">
+          <h2>全12グループ クイックジャンプ</h2>
+          <span class="quick-note">完全オフライン対応・ブラウザでそのまま開けます</span>
+        </div>
+        <div id="quick-grid" class="quick-grid"></div>
+      </section>
+    </div>
+
+    <script>
+      const GROUPS = [
+        {
+          id: 'client',
+          label: 'クライアント',
+          metaphor: 'お客さん (curl 等)',
+          external: true,
+          x: 16,
+          y: 84,
+          w: 96,
+          h: 72,
+          badge: '外部',
+          phase: 'ext',
+          why: 'HTTP API を呼び出してリポジトリ作成をお願いしたり、一覧や詳細を見たりする側です。',
+          callers: [],
+          uses: ['http'],
+          files: [],
+        },
+        {
+          id: 'http',
+          label: 'http/',
+          metaphor: '受付窓口 (API)',
+          x: 144,
+          y: 52,
+          w: 122,
+          h: 78,
+          badge: 'ex01 / ex05',
+          phase: 'p3',
+          why: 'HTTP のリクエストを受け取り、入力チェックを頼んで、サービスを呼び、結果を安全な JSON とステータスコードで返します。ビジネス判断はしません。',
+          callers: ['client', 'boot'],
+          uses: ['schemas', 'services', 'domain', 'errors'],
+          files: [
+            {
+              name: 'app.ts',
+              desc: 'Fastify アプリ本体。5つのルート（POST/GET /v1/repository-requests, /healthz 等）を定義',
+              tag: 'ex05',
+              phase: 'p3',
+            },
+            {
+              name: 'errors.ts',
+              desc: '内部のエラーや Zod 検証エラーを、安全な HTTP レスポンス形式に変換',
+              tag: 'ex05',
+              phase: 'p3',
+            },
+            {
+              name: 'resource.ts',
+              desc: '内部の RepositoryRequest を API で公開してよい JSON 形 (RequestResource) に変換',
+              tag: 'ex01',
+              phase: 'p1',
+            },
+            {
+              name: 'openapi.ts',
+              desc: 'API 仕様書 (/openapi.json) を返す定義',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'schemas',
+          label: 'schemas/',
+          metaphor: '門番 (入力検証)',
+          x: 288,
+          y: 138,
+          w: 122,
+          h: 78,
+          badge: 'ex04',
+          phase: 'p2',
+          why: 'TypeScript の型は実行時に消えてしまうため、外から届く JSON・クエリ・環境変数を Zod で実行時に検査し、同じ定義から型も作ります。',
+          callers: ['http', 'boot'],
+          uses: ['domain'],
+          files: [
+            {
+              name: 'repository.ts',
+              desc: 'リポジトリ名・Owner・topics・ボディ・Idempotency-Key・一覧クエリの Zod スキーマ',
+              tag: 'ex04',
+              phase: 'p2',
+            },
+            {
+              name: 'config.ts',
+              desc: '環境変数を検証して AppConfig に変換（秘密をエラーに出さない・HOST 制限）',
+              tag: 'ex04',
+              phase: 'p2',
+            },
+            {
+              name: 'setup.ts',
+              desc: 'Zod の共通セットアップ',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'services',
+          label: 'services/',
+          metaphor: '司令塔 (進行管理)',
+          x: 344,
+          y: 46,
+          w: 128,
+          h: 80,
+          badge: 'ex06 / ex10',
+          phase: 'p4',
+          why: '「受付 → DB保存 → 状態変更 → 作成依頼 → 結果保存」という業務フロー全体を指揮します。HTTP や SQLite の具体的な実装は知りません（インターフェース経由）。',
+          callers: ['http', 'boot'],
+          uses: ['db', 'provisioning', 'domain', 'shared', 'errors', 'logging'],
+          files: [
+            {
+              name: 'provisioning-service.ts',
+              desc: 'submit（冪等受付）・get・list・process・recover・recoverStale を担う中核クラス',
+              tag: 'ex06・ex10',
+              phase: 'p4',
+            },
+          ],
+        },
+        {
+          id: 'db',
+          label: 'db/',
+          metaphor: '記録係 (台帳管理)',
+          x: 504,
+          y: 138,
+          w: 128,
+          h: 78,
+          badge: 'ex06 / ex09',
+          phase: 'p4',
+          why: '作成要求を保存・更新・一覧取得します。最初は差し替えやすいインメモリ版（ex06）、後半で本物の SQLite 版（ex09）を作ります。',
+          callers: ['services', 'boot'],
+          uses: ['domain', 'shared'],
+          files: [
+            {
+              name: 'request-repository.ts',
+              desc: 'DB の約束事（ポート/interface）。createOrGet・findById・list・transition・findStale',
+              tag: '用意済み (IF)',
+              phase: 'ready',
+            },
+            {
+              name: 'in-memory-request-repository.ts',
+              desc: 'テスト用のメモリ版実装。sliceToPage を使って一覧を返す',
+              tag: 'ex06',
+              phase: 'p3',
+            },
+            {
+              name: 'migrations.ts',
+              desc: 'SQLite のテーブル作成・制約（CHECK / UNIQUE / インデックス）とマイグレーション',
+              tag: 'ex09',
+              phase: 'p4',
+            },
+            {
+              name: 'sqlite-request-repository.ts',
+              desc: 'better-sqlite3 を使った本番用 DB 実装。SQL はここだけに閉じ込める',
+              tag: 'ex09',
+              phase: 'p4',
+            },
+            {
+              name: 'database.ts',
+              desc: 'SQLite ファイルを開いて WAL 等の初期設定をするヘルパー',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'provisioning',
+          label: 'provisioning/',
+          metaphor: '交渉係 (粘り強い作成)',
+          x: 548,
+          y: 46,
+          w: 130,
+          h: 80,
+          badge: 'ex08',
+          phase: 'p3',
+          why: 'GitHub API の1回呼び出しを包み、タイムアウト・リトライ・認証確認・結果が曖昧な失敗の突き合わせ（reconcile）をして確実に作成を進めます。',
+          callers: ['services', 'boot'],
+          uses: ['github', 'async', 'shared', 'domain'],
+          files: [
+            {
+              name: 'types.ts',
+              desc: 'RepositoryProvisioner インターフェースと、成功/失敗の Result 型 (ProvisionResult)',
+              tag: '用意済み (IF)',
+              phase: 'ready',
+            },
+            {
+              name: 'resilient-provisioner.ts',
+              desc: 'withTimeout と retry を組み合わせて安全に provision / reconcile を行う実装',
+              tag: 'ex08',
+              phase: 'p3',
+            },
+          ],
+        },
+        {
+          id: 'github',
+          label: 'github/',
+          metaphor: 'GitHub 通信窓口',
+          x: 702,
+          y: 52,
+          w: 124,
+          h: 78,
+          badge: 'ex08',
+          phase: 'p3',
+          why: 'GitHub API を実際に1回呼び出す層です。本物（Octokit）と偽物（Fake）を差し替えられるので、通常のテストはネットなしで動きます。',
+          callers: ['provisioning', 'boot'],
+          uses: ['domain'],
+          files: [
+            {
+              name: 'types.ts',
+              desc: 'GitHubClient インターフェース（createRepository / getRepository / replaceTopics 等）',
+              tag: '用意済み (IF)',
+              phase: 'ready',
+            },
+            {
+              name: 'classify.ts',
+              desc: 'GitHub のエラーを「認証 / 権限 / 重複 / レート制限 / 一時障害」等に分類し再試行可否を判定',
+              tag: 'ex08',
+              phase: 'p3',
+            },
+            {
+              name: 'errors.ts',
+              desc: 'GitHub 固有のエラー型定義',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+            {
+              name: 'octokit-client.ts',
+              desc: '本物の @octokit/rest で GitHub API を叩く実装',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+            {
+              name: 'fake-github-client.ts',
+              desc: 'テスト・ローカル開発用の偽 GitHub クライアント',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'external_out',
+          label: 'GitHub / SQLite',
+          metaphor: '外部サービス・ファイル',
+          external: true,
+          x: 858,
+          y: 84,
+          w: 108,
+          h: 72,
+          badge: '外部',
+          phase: 'ext',
+          why: '本物の GitHub API（HTTPS通信先）と、ローカルの SQLite データベースファイルです。',
+          callers: ['db', 'github'],
+          uses: [],
+          files: [],
+        },
+        {
+          id: 'domain',
+          label: 'domain/',
+          metaphor: '主役データと規則',
+          x: 32,
+          y: 294,
+          w: 144,
+          h: 106,
+          badge: 'ex01',
+          phase: 'p1',
+          why: 'このアプリの中心概念「リポジトリ作成要求」の型と状態遷移ルール。外部ライブラリに一切依存しない、一番内側の純粋なルールブックです。',
+          callers: ['http', 'schemas', 'services', 'db', 'provisioning', 'github'],
+          uses: [],
+          files: [
+            {
+              name: 'request.ts',
+              desc: 'RequestStatus や判別可能 Union 型 RepositoryRequest・RepositorySpec 等の定義',
+              tag: 'ex01',
+              phase: 'p1',
+            },
+            {
+              name: 'state-machine.ts',
+              desc: 'ALLOWED_TRANSITIONS・canTransition・isTerminal・assertTransition・assertNever',
+              tag: 'ex01',
+              phase: 'p1',
+            },
+            {
+              name: 'request-hash.ts',
+              desc: '同じ Idempotency-Key で「中身が同じ要求か」を比べるためのハッシュ計算',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'shared',
+          label: 'shared/',
+          metaphor: '共通の箱・時計・ID',
+          x: 194,
+          y: 294,
+          w: 144,
+          h: 106,
+          badge: 'ex02',
+          phase: 'p1',
+          why: 'アプリ全体で使い回す汎用的な入れ物や小道具です。result.ts（成功/失敗の箱）は GitHub 作成で、page.ts（1ページ分の箱）は一覧 API と DB で使われます。',
+          callers: ['services', 'db', 'provisioning', 'boot'],
+          uses: [],
+          files: [
+            {
+              name: 'result.ts',
+              desc: '成功(ok)/失敗(err)を値で扱う Result<T, E> と map / flatMap / collect / fromPromise',
+              tag: 'ex02',
+              phase: 'p1',
+            },
+            {
+              name: 'page.ts',
+              desc: '一覧 API の小分け箱 Page<T> と mapPage・sliceToPage',
+              tag: 'ex02',
+              phase: 'p1',
+            },
+            {
+              name: 'clock.ts',
+              desc: '現在時刻を返す Clock（テストで時刻を固定できるよう差し替え可能）',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+            {
+              name: 'ids.ts',
+              desc: 'リクエスト ID 生成器（テストで固定値に差し替え可能）',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+            {
+              name: 'not-implemented.ts',
+              desc: 'starter の未実装箇所で投げる一時的なエラークラス',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'async',
+          label: 'async/',
+          metaphor: '時間・再試行の道具',
+          x: 356,
+          y: 294,
+          w: 140,
+          h: 106,
+          badge: 'ex03',
+          phase: 'p2',
+          why: '外部通信につきものの「時間切れ（timeout）」「指数バックオフ付き再試行（retry）」「同時実行数の制限（concurrency）」を汎用部品としてまとめます。',
+          callers: ['provisioning', 'services'],
+          uses: [],
+          files: [
+            {
+              name: 'timeout.ts',
+              desc: 'Promise に制限時間と AbortController の中断を付ける withTimeout',
+              tag: 'ex03',
+              phase: 'p2',
+            },
+            {
+              name: 'retry.ts',
+              desc: 'Full Jitter 付き指数バックオフ computeBackoffMs と retry 関数',
+              tag: 'ex03',
+              phase: 'p2',
+            },
+            {
+              name: 'concurrency.ts',
+              desc: '同時実行数を上限つきで処理する mapWithConcurrency（recoverStale 用）',
+              tag: 'ex03',
+              phase: 'p2',
+            },
+            {
+              name: 'sleep.ts',
+              desc: '指定ミリ秒だけ待つヘルパー（中断シグナル対応）',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'errors',
+          label: 'errors/',
+          metaphor: 'エラー辞書',
+          x: 514,
+          y: 294,
+          w: 132,
+          h: 106,
+          badge: '用意済み',
+          phase: 'ready',
+          why: '「どのエラーコードなら HTTP ステータスは何番で、利用者にどんなメッセージを返すか」を1か所のカタログに集約してブレを防ぎます。',
+          callers: ['http', 'services', 'provisioning'],
+          uses: [],
+          files: [
+            {
+              name: 'app-error.ts',
+              desc: 'アプリ全体で使う統一エラークラス AppError',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+            {
+              name: 'catalog.ts',
+              desc: 'エラーコード → HTTP ステータス・公開メッセージの対応表',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'logging',
+          label: 'logging/',
+          metaphor: '記録帳 (秘密マスク)',
+          x: 664,
+          y: 294,
+          w: 132,
+          h: 106,
+          badge: 'ex08',
+          phase: 'p3',
+          why: '構造化ログ（pino）を出力しつつ、トークンや秘密情報がうっかりログに漏れないよう自動で伏せ字（[REDACTED]）にします。',
+          callers: ['services', 'http', 'boot'],
+          uses: [],
+          files: [
+            {
+              name: 'redact.ts',
+              desc: '文字列やオブジェクト中のトークン・秘密キーを再帰的にマスクする処理',
+              tag: 'ex08',
+              phase: 'p3',
+            },
+            {
+              name: 'logger.ts',
+              desc: 'pino ロガーの生成設定',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+        {
+          id: 'boot',
+          label: 'main / composition',
+          metaphor: '起動と配線工場 (DI)',
+          x: 814,
+          y: 294,
+          w: 140,
+          h: 106,
+          badge: 'ex06',
+          phase: 'p3',
+          why: '具体的なクラス（SqliteRequestRepository や OctokitClient 等）を new してつなぎ合わせる「唯一の場所（Composition Root）」です。',
+          callers: [],
+          uses: [
+            'schemas',
+            'http',
+            'services',
+            'db',
+            'provisioning',
+            'github',
+            'shared',
+            'logging',
+          ],
+          files: [
+            {
+              name: 'composition.ts',
+              desc: 'buildContainer。各部品を生成・注入（DI）して組み立てる工場（overrides で差し替え可能）',
+              tag: 'ex06',
+              phase: 'p3',
+            },
+            {
+              name: 'main.ts',
+              desc: 'アプリの起動エントリーポイント。設定読み込み・サーバー起動・終了処理',
+              tag: '用意済み',
+              phase: 'ready',
+            },
+          ],
+        },
+      ];
+
+      const EDGES = [
+        {
+          id: 'e-c-http',
+          from: [112, 108],
+          to: [144, 96],
+          style: 'solid',
+          flows: ['overview', 'post', 'list'],
+          label: 'HTTP',
+        },
+        {
+          id: 'e-http-sch',
+          from: [205, 130],
+          to: [288, 168],
+          style: 'solid',
+          flows: ['overview', 'post', 'list'],
+          label: '検証',
+        },
+        {
+          id: 'e-http-svc',
+          from: [266, 86],
+          to: [344, 86],
+          style: 'solid',
+          flows: ['overview', 'post', 'list'],
+          label: '依頼',
+        },
+        {
+          id: 'e-svc-db',
+          from: [416, 126],
+          to: [504, 168],
+          style: 'solid',
+          flows: ['overview', 'post', 'list'],
+          label: '保存/取得',
+        },
+        {
+          id: 'e-svc-prov',
+          from: [472, 86],
+          to: [548, 86],
+          style: 'solid',
+          flows: ['overview', 'post'],
+          label: '作成',
+        },
+        {
+          id: 'e-prov-gh',
+          from: [678, 86],
+          to: [702, 86],
+          style: 'solid',
+          flows: ['overview', 'post'],
+        },
+        {
+          id: 'e-gh-ext',
+          from: [826, 98],
+          to: [858, 110],
+          style: 'solid',
+          flows: ['overview', 'post'],
+          label: 'HTTPS',
+        },
+        {
+          id: 'e-db-ext',
+          from: [632, 178],
+          to: [858, 136],
+          style: 'solid',
+          flows: ['overview', 'post', 'list'],
+          label: 'SQL',
+        },
+        {
+          id: 'e-dom-http',
+          from: [104, 294],
+          to: [176, 130],
+          style: 'dashed',
+          flows: ['overview', 'list'],
+        },
+        {
+          id: 'e-dom-svc',
+          from: [140, 294],
+          to: [380, 126],
+          style: 'dashed',
+          flows: ['overview', 'post'],
+        },
+        {
+          id: 'e-sh-db',
+          from: [290, 294],
+          to: [534, 216],
+          style: 'dashed',
+          flows: ['overview', 'list'],
+          label: 'Page<T>',
+        },
+        {
+          id: 'e-sh-prov',
+          from: [266, 294],
+          to: [576, 126],
+          style: 'dashed',
+          flows: ['overview', 'post'],
+          label: 'Result',
+        },
+        {
+          id: 'e-as-prov',
+          from: [426, 294],
+          to: [604, 126],
+          style: 'dashed',
+          flows: ['overview', 'post'],
+          label: 'retry/timeout',
+        },
+        {
+          id: 'e-err-http',
+          from: [552, 294],
+          to: [228, 130],
+          style: 'dashed',
+          flows: ['overview', 'post'],
+        },
+        {
+          id: 'e-log-svc',
+          from: [716, 294],
+          to: [438, 126],
+          style: 'dashed',
+          flows: ['overview', 'post'],
+        },
+        {
+          id: 'e-boot-sch',
+          from: [840, 294],
+          to: [368, 216],
+          style: 'dashed',
+          flows: ['boot'],
+          label: '設定読込',
+        },
+        {
+          id: 'e-boot-svc',
+          from: [864, 294],
+          to: [452, 126],
+          style: 'dashed',
+          flows: ['boot'],
+          label: 'new / 注入',
+        },
+        {
+          id: 'e-boot-db',
+          from: [878, 294],
+          to: [600, 216],
+          style: 'dashed',
+          flows: ['boot'],
+        },
+        {
+          id: 'e-boot-gh',
+          from: [894, 294],
+          to: [776, 130],
+          style: 'dashed',
+          flows: ['boot'],
+        },
+        {
+          id: 'e-boot-http',
+          from: [824, 294],
+          to: [248, 130],
+          style: 'dashed',
+          flows: ['boot'],
+        },
+        {
+          id: 'e-boot-sh',
+          from: [840, 400],
+          to: [266, 400],
+          style: 'dashed',
+          flows: ['boot'],
+          label: 'Clock / ID',
+          curve: 32,
+        },
+        {
+          id: 'e-boot-log',
+          from: [860, 294],
+          to: [766, 294],
+          style: 'dashed',
+          flows: ['boot'],
+        },
+      ];
+
+      const FLOWS = {
+        overview: {
+          title: '全体像（すべての登場人物）',
+          subtitle: '上段がリクエストの処理ライン、下段が共通の土台・道具箱と配線工場です',
+          badge: '全体',
+          activeNodes: GROUPS.map((g) => g.id),
+          heading: '全体の読み方（課題の進み方との対応）',
+          steps: [
+            'Phase 1（課題01–02）と Phase 2 前半（課題03）では、下段の共通の道具箱（domain/ → shared/ → async/）を先に作ります。',
+            '課題04–05で入口の門番と受付窓口（schemas/ と http/）を作ります。',
+            '課題06で司令塔（services/）・仮の台帳（in-memory）・配線工場（composition.ts）をつなぎます。',
+            '課題08–10で粘り強い交渉係（provisioning/）・秘密マスクログ（logging/）・本物の SQLite（db/）を合体させ、アプリが完成します。',
+          ],
+          defaultSelect: 'domain',
+        },
+        post: {
+          title: '① リポジトリ作成 (POST /v1/repository-requests)',
+          subtitle: 'result.ts・domain/・async/・errors/・logging/ が総動員される中心フローです',
+          badge: 'POST',
+          activeNodes: [
+            'client',
+            'http',
+            'schemas',
+            'services',
+            'db',
+            'provisioning',
+            'github',
+            'external_out',
+            'domain',
+            'shared',
+            'async',
+            'errors',
+            'logging',
+          ],
+          heading: 'POST リクエストの処理ステップ',
+          steps: [
+            'クライアントが HTTP で作成依頼（ボディ＋Idempotency-Key）を http/ の窓口へ送る。',
+            'http/ が schemas/（Zod）に頼んで入力値を検査し、OK なら services/ の司令塔へ渡す。',
+            'services/ が db/ に PENDING で受付記録（重複キーならここで既存レコードを返して二重作成を防止）。',
+            'services/ が状態を PROCESSING に進め（domain/state-machine.ts のルールに従う）、provisioning/ に作成を頼む。',
+            'provisioning/ が async/（timeout・retry）を使いつつ github/ を呼び、成功か失敗かを shared/result.ts の Result<T, E> で返す。',
+            'services/ が結果を db/ に SUCCEEDED / FAILED で保存し、logging/ に秘密をマスクして記録。',
+            'http/ が resource.ts で公開用 JSON に変換（エラーなら errors/ カタログを使用）して返す。',
+          ],
+          defaultSelect: 'provisioning',
+        },
+        list: {
+          title: '② 一覧を見る (GET /v1/repository-requests)',
+          subtitle: 'shared/page.ts が活躍するルートです',
+          badge: 'GET 一覧',
+          activeNodes: [
+            'client',
+            'http',
+            'schemas',
+            'services',
+            'db',
+            'external_out',
+            'domain',
+            'shared',
+          ],
+          heading: '一覧取得の処理ステップ（page.ts の出番）',
+          steps: [
+            'クライアントが ?limit=20&offset=0 のような条件付きで http/ へ GET リクエストを送る。',
+            'http/ が schemas/ でクエリ（limit / offset が妥当な数値か）を検査する。',
+            'services/ を通じて db/ に一覧取得を頼む。',
+            'db/ が結果を Page<RepositoryRequest>（shared/page.ts）という「1ページ分の箱」に詰めて返す（インメモリ版では sliceToPage を使用）。',
+            'http/ が各要素を resource.ts で公開用 JSON の形に変換し、total / limit / offset と一緒にクライアントへ返す。',
+          ],
+          defaultSelect: 'shared',
+        },
+        boot: {
+          title: '③ 起動と配線 (DI / Composition Root)',
+          subtitle: 'アプリ起動時に「どの部品をどう組み合わせるか」を決める裏方の流れです',
+          badge: '起動 / DI',
+          activeNodes: [
+            'boot',
+            'schemas',
+            'http',
+            'services',
+            'db',
+            'provisioning',
+            'github',
+            'shared',
+            'logging',
+          ],
+          heading: '起動時の組み立てステップ',
+          steps: [
+            'main.ts が最初に起動し、schemas/config.ts を使って環境変数を安全に読み込む。',
+            'logging/ でロガーを用意し、composition.ts の buildContainer() を呼ぶ。',
+            'composition.ts だけが new を書き、SQLite 版（またはテスト用の InMemory 版）と Octokit 版（または Fake 版）を選ぶ。',
+            'Clock / IdGenerator（shared/）や db・provisioning を services/ に注入（DI）する。',
+            '完成した services/ を http/（Fastify）に渡して待ち受け開始。差し替えやすいのでテストが高速・安全になります。',
+          ],
+          defaultSelect: 'boot',
+        },
+      };
+
+      const PHASE_COLORS = {
+        p1: { stroke: 'var(--p1)', soft: 'var(--p1-soft)', text: 'var(--p1)' },
+        p2: { stroke: 'var(--p2)', soft: 'var(--p2-soft)', text: 'var(--p2)' },
+        p3: { stroke: 'var(--p3)', soft: 'var(--p3-soft)', text: 'var(--p3)' },
+        p4: { stroke: 'var(--p4)', soft: 'var(--p4-soft)', text: 'var(--p4)' },
+        ready: { stroke: 'var(--border)', soft: 'var(--ready-bg)', text: 'var(--ready-fg)' },
+        ext: { stroke: 'var(--border)', soft: 'var(--ext-bg)', text: 'var(--ext-fg)' },
+      };
+
+      let currentFlow = 'overview';
+      let selectedId = 'domain';
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          node.setAttribute(k, String(v));
+        }
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function badgeClass(phase) {
+        return `badge badge-${PHASE_COLORS[phase] ? phase : 'ready'}`;
+      }
+
+      function phaseDotColor(phase) {
+        return (PHASE_COLORS[phase] || PHASE_COLORS.ready).stroke;
+      }
+
+      function renderDiagram() {
+        const flow = FLOWS[currentFlow];
+        const edgesLayer = document.getElementById('edges-layer');
+        const nodesLayer = document.getElementById('nodes-layer');
+        edgesLayer.innerHTML = '';
+        nodesLayer.innerHTML = '';
+
+        for (const edge of EDGES) {
+          const active = edge.flows.includes(currentFlow);
+          const [x1, y1] = edge.from;
+          const [x2, y2] = edge.to;
+
+          let d;
+          const lx = (x1 + x2) / 2;
+          let ly = (y1 + y2) / 2 - 6;
+
+          if (edge.curve) {
+            const cy = Math.max(y1, y2) + edge.curve;
+            d = `M ${x1} ${y1} Q ${lx} ${cy} ${x2} ${y2}`;
+            ly = cy - 4;
+          } else {
+            d = `M ${x1} ${y1} L ${x2} ${y2}`;
+          }
+
+          const g = el('g', { class: `map-edge${active ? '' : ' dimmed'}` }, edgesLayer);
+          const highlight = active && currentFlow !== 'overview';
+          const strokeColor = highlight ? 'var(--primary)' : 'var(--muted)';
+          const markerId = highlight ? 'url(#arrow-primary)' : 'url(#arrow-muted)';
+
+          el(
+            'path',
+            {
+              d,
+              fill: 'none',
+              stroke: strokeColor,
+              'stroke-width': highlight ? 2.2 : 1.4,
+              'stroke-dasharray': edge.style === 'dashed' ? '5 4' : 'none',
+              'marker-end': markerId,
+            },
+            g,
+          );
+
+          if (edge.label && (active || currentFlow === 'overview')) {
+            const labelW = edge.label.length * 7.8 + 12;
+            el(
+              'rect',
+              {
+                x: lx - labelW / 2,
+                y: ly - 10,
+                width: labelW,
+                height: 16,
+                rx: 4,
+                fill: 'var(--card)',
+                'fill-opacity': 0.94,
+              },
+              g,
+            );
+            const t = el(
+              'text',
+              {
+                x: lx,
+                y: ly + 2,
+                'text-anchor': 'middle',
+                'font-size': 12,
+                fill: highlight ? 'var(--primary)' : 'var(--muted)',
+              },
+              g,
+            );
+            t.textContent = edge.label;
+          }
+        }
+
+        for (const group of GROUPS) {
+          const isActive = flow.activeNodes.includes(group.id);
+          const isSelected = group.id === selectedId;
+          const colors = PHASE_COLORS[group.phase] || PHASE_COLORS.ready;
+          const strokeColor = isSelected
+            ? 'var(--primary)'
+            : isActive
+              ? colors.stroke
+              : 'var(--border)';
+          const strokeWidth = isSelected
+            ? 3
+            : group.phase !== 'ready' && group.phase !== 'ext'
+              ? 1.8
+              : 1.4;
+
+          const ng = el(
+            'g',
+            {
+              class: `map-node${isActive ? '' : ' dimmed'}`,
+              role: 'button',
+              tabindex: '0',
+              'aria-label': `${group.label}: ${group.metaphor}`,
+            },
+            nodesLayer,
+          );
+
+          el(
+            'rect',
+            {
+              class: 'node-box',
+              x: group.x,
+              y: group.y,
+              width: group.w,
+              height: group.h,
+              rx: group.external ? 10 : 12,
+              fill: group.external ? 'var(--ext-bg)' : 'var(--card)',
+              stroke: strokeColor,
+              'stroke-width': strokeWidth,
+              'stroke-dasharray': group.external ? '4 3' : 'none',
+            },
+            ng,
+          );
+
+          if (!group.external) {
+            el(
+              'circle',
+              {
+                cx: group.x + 14,
+                cy: group.y + 18,
+                r: 4.5,
+                fill: phaseDotColor(group.phase),
+              },
+              ng,
+            );
+          }
+
+          const title = el(
+            'text',
+            {
+              x: group.external ? group.x + group.w / 2 : group.x + 25,
+              y: group.external ? group.y + 28 : group.y + 22,
+              'text-anchor': group.external ? 'middle' : 'start',
+              'font-size': 13,
+              'font-weight': '700',
+              fill: 'var(--text)',
+            },
+            ng,
+          );
+          title.textContent = group.label;
+
+          const sub = el(
+            'text',
+            {
+              x: group.x + group.w / 2,
+              y: group.external ? group.y + 50 : group.y + 48,
+              'text-anchor': 'middle',
+              'font-size': 12,
+              fill: 'var(--muted)',
+            },
+            ng,
+          );
+          sub.textContent = group.metaphor;
+
+          if (!group.external) {
+            const pillY = group.y + group.h - 25;
+            const pillW = Math.min(group.w - 16, Math.max(52, group.badge.length * 7.8 + 18));
+            el(
+              'rect',
+              {
+                x: group.x + (group.w - pillW) / 2,
+                y: pillY,
+                width: pillW,
+                height: 18,
+                rx: 9,
+                fill: colors.soft,
+              },
+              ng,
+            );
+            const bt = el(
+              'text',
+              {
+                x: group.x + group.w / 2,
+                y: pillY + 13,
+                'text-anchor': 'middle',
+                'font-size': 12,
+                'font-weight': '600',
+                fill: colors.text,
+              },
+              ng,
+            );
+            bt.textContent = group.badge;
+          }
+
+          const select = () => {
+            selectedId = group.id;
+            renderAll();
+          };
+          ng.addEventListener('click', select);
+          ng.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              select();
+            }
+          });
+        }
+      }
+
+      function renderFlowBarAndSteps() {
+        const flow = FLOWS[currentFlow];
+        document.querySelectorAll('.flow-btn').forEach((btn) => {
+          const isCurrent = btn.dataset.flow === currentFlow;
+          btn.classList.toggle('active', isCurrent);
+          btn.setAttribute('aria-selected', String(isCurrent));
+        });
+
+        document.getElementById('flow-title').textContent = flow.title;
+        document.getElementById('flow-subtitle').textContent = flow.subtitle;
+        document.getElementById('steps-heading').textContent = flow.heading;
+        document.getElementById('steps-badge').textContent = flow.badge;
+
+        const list = document.getElementById('steps-list');
+        list.innerHTML = '';
+        for (const step of flow.steps) {
+          const li = document.createElement('li');
+          li.textContent = step;
+          list.appendChild(li);
+        }
+      }
+
+      function makeChip(id) {
+        const target = GROUPS.find((g) => g.id === id);
+        if (!target) return null;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = target.label;
+        btn.addEventListener('click', () => {
+          selectedId = target.id;
+          renderAll();
+        });
+        return btn;
+      }
+
+      function renderDetail() {
+        const group = GROUPS.find((g) => g.id === selectedId) || GROUPS[0];
+        document.getElementById('detail-dir').textContent = group.label;
+        const st = document.getElementById('detail-status');
+        st.textContent = group.badge;
+        st.className = badgeClass(group.phase);
+
+        document.getElementById('detail-metaphor').textContent = group.metaphor;
+        document.getElementById('detail-why').textContent = group.why;
+
+        const callers = document.getElementById('detail-callers');
+        callers.innerHTML = '';
+        if (group.callers.length === 0) {
+          const span = document.createElement('span');
+          span.className = 'muted';
+          span.textContent = 'なし（外からの起点）';
+          callers.appendChild(span);
+        } else {
+          for (const id of group.callers) {
+            const chip = makeChip(id);
+            if (chip) callers.appendChild(chip);
+          }
+        }
+
+        const uses = document.getElementById('detail-uses');
+        uses.innerHTML = '';
+        if (group.uses.length === 0) {
+          const span = document.createElement('span');
+          span.className = 'muted';
+          span.textContent = 'なし（他の層に依存しない最も純粋な部品）';
+          uses.appendChild(span);
+        } else {
+          for (const id of group.uses) {
+            const chip = makeChip(id);
+            if (chip) uses.appendChild(chip);
+          }
+        }
+
+        const fileCount = document.getElementById('detail-file-count');
+        const fileList = document.getElementById('detail-files');
+        fileList.innerHTML = '';
+
+        if (group.files.length === 0) {
+          fileCount.textContent = '外部';
+          const empty = document.createElement('li');
+          empty.className = 'file-item';
+          const p = document.createElement('p');
+          p.className = 'file-desc';
+          p.textContent =
+            'リポジトリ外のシステム・クライアントなので、starter/src/ にファイルはありません。';
+          empty.appendChild(p);
+          fileList.appendChild(empty);
+          return;
+        }
+
+        fileCount.textContent = `${group.files.length} ファイル`;
+        for (const f of group.files) {
+          const li = document.createElement('li');
+          li.className = 'file-item';
+
+          const top = document.createElement('div');
+          top.className = 'file-item-top';
+
+          const code = document.createElement('code');
+          code.className = 'file-name';
+          code.textContent = f.name;
+
+          const tag = document.createElement('span');
+          tag.className = badgeClass(f.phase);
+          tag.textContent = f.tag;
+
+          top.appendChild(code);
+          top.appendChild(tag);
+
+          const desc = document.createElement('p');
+          desc.className = 'file-desc';
+          desc.textContent = f.desc;
+
+          li.appendChild(top);
+          li.appendChild(desc);
+          fileList.appendChild(li);
+        }
+      }
+
+      function renderQuickGrid() {
+        const grid = document.getElementById('quick-grid');
+        grid.innerHTML = '';
+        for (const g of GROUPS.filter((x) => !x.external)) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `quick-btn${g.id === selectedId ? ' selected' : ''}`;
+
+          const top = document.createElement('div');
+          top.className = 'quick-btn-top';
+
+          const name = document.createElement('code');
+          name.textContent = g.label;
+
+          const dot = document.createElement('span');
+          dot.className = 'dot';
+          dot.style.background = phaseDotColor(g.phase);
+
+          top.appendChild(name);
+          top.appendChild(dot);
+
+          const meta = document.createElement('div');
+          meta.className = 'quick-meta';
+          meta.textContent = g.metaphor;
+
+          btn.appendChild(top);
+          btn.appendChild(meta);
+          btn.addEventListener('click', () => {
+            selectedId = g.id;
+            renderAll();
+          });
+          grid.appendChild(btn);
+        }
+      }
+
+      function renderAll() {
+        renderFlowBarAndSteps();
+        renderDiagram();
+        renderDetail();
+        renderQuickGrid();
+      }
+
+      function applyTheme(theme) {
+        const root = document.documentElement;
+        if (theme === 'light' || theme === 'dark') {
+          root.dataset.theme = theme;
+        } else {
+          delete root.dataset.theme;
+        }
+        updateThemeButtonLabel();
+      }
+
+      function getCurrentEffectiveTheme() {
+        const explicit = document.documentElement.dataset.theme;
+        if (explicit === 'light' || explicit === 'dark') return explicit;
+        return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+
+      function updateThemeButtonLabel() {
+        const btn = document.getElementById('theme-toggle');
+        const effective = getCurrentEffectiveTheme();
+        btn.textContent = effective === 'dark' ? 'ライト表示' : 'ダーク表示';
+      }
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        const next = getCurrentEffectiveTheme() === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        try {
+          localStorage.setItem('arch-map-theme', next);
+        } catch {
+          // file:// 等で storage が制限される環境は無視
+        }
+      });
+
+      try {
+        const saved = localStorage.getItem('arch-map-theme');
+        if (saved === 'light' || saved === 'dark') applyTheme(saved);
+      } catch {
+        // storage 非対応環境は無視
+      }
+
+      updateThemeButtonLabel();
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (!document.documentElement.dataset.theme) updateThemeButtonLabel();
+      });
+
+      document.querySelectorAll('.flow-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentFlow = btn.dataset.flow;
+          selectedId = FLOWS[currentFlow].defaultSelect;
+          renderAll();
+        });
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>

@@ -20,6 +20,7 @@
 | [`starter/`](starter/) | 未完成のアプリ | **ここにコードを書く** |
 | [`exercises/`](exercises/) | 課題の受け入れテスト | 実行して合否を確認(中身は仕様書として読んでよい) |
 | [`security-labs/`](security-labs/) | 脆弱性の演習(課題11) | 課題11で使う |
+| [`docs/diagrams/`](docs/diagrams/architecture-map.html) | 全体構成・登場人物マップ(HTML・ネタバレなし) | **いつでも開いてOK**(ブラウザで開く) |
 | [`docs/explanations/`](docs/explanations/) | 課題ごとの解説(HTML・**答えを含む**) | **自分で書いた後・詰まったとき**に、ブラウザで開く |
 | `reference/` | 完成形 | **最後の手段**。見たら、閉じて自分で書き直す |
 
@@ -94,7 +95,7 @@ GET  /v1/repository-requests   一覧            GET /v1/repository-requests/{id
 
 | | |
 |---|---|
-| 設計 | [アーキテクチャ](docs/architecture.md) · [シーケンス図](docs/sequence-diagrams.md) · [API仕様](docs/api-specification.md) · [DB設計](docs/database-design.md) · [ADR(設計判断)](docs/adr/README.md) |
+| 設計 | [アーキテクチャ](docs/architecture.md) · [全体関係マップ(HTML)](docs/diagrams/architecture-map.html) · [シーケンス図](docs/sequence-diagrams.md) · [API仕様](docs/api-specification.md) · [DB設計](docs/database-design.md) · [ADR(設計判断)](docs/adr/README.md) |
 | 品質 | [テスト戦略](docs/testing-strategy.md) · [CI/CD](docs/ci-cd.md) · [セキュリティ設計](docs/security-design.md) |
 | 学習 | [ロードマップ](docs/learning-roadmap.md) · [課題一覧](docs/exercises/README.md) · [用語集](docs/glossary.md) · [発展課題](docs/advanced-topics.md) |
 | 運用 | [開発環境](docs/development-environment.md) · [GitHub 側の設定](docs/github-settings.md) · [要件定義](docs/requirements.md) |
