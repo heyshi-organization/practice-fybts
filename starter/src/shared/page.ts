@@ -1,7 +1,9 @@
 import { NotImplementedError } from './not-implemented.js';
 /** ページネーション付き一覧の汎用型。 */
 // TODO(ex02): Page<T> を定義する。フィールドは items / total / limit / offset
-export type Page<T> = any;
+export type Page<T> = {
+  
+}
 
 export function mapPage<T, U>(_page: Page<T>, _fn: (item: T) => U): Page<U> {
   throw new NotImplementedError('02');
